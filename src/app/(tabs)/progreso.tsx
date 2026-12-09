@@ -50,11 +50,11 @@ export default function ProgressScreen() {
       <PageHeading eyebrow="Tendencias" title="Tu progreso" subtitle="Gráficos sencillos para seguir tu fuerza y tus medidas a lo largo del tiempo." />
       <View style={[styles.chartGrid, wide && styles.wideChartGrid]}>
         <Card style={styles.chartCard}>
-          <View style={styles.cardHeader}><SectionTitle title="Peso corporal" /><Pill>{metrics.some((m) => m.source === 'demo') ? 'MUESTRA' : 'LOCAL'}</Pill></View>
+          <View style={styles.cardHeader}><SectionTitle title="Peso corporal" /><Pill>LOCAL</Pill></View>
           {weightPoints.length ? <TrendChart points={weightPoints} suffix={` ${weightUnit}`} /> : <Text style={[styles.empty, { color: colors.muted }]}>Todavía no hay registros de peso.</Text>}
         </Card>
         <Card style={styles.chartCard}>
-          <View style={styles.cardHeader}><SectionTitle title="Grasa corporal" /><Pill>{metrics.some((m) => m.source === 'demo') ? 'MUESTRA' : 'LOCAL'}</Pill></View>
+          <View style={styles.cardHeader}><SectionTitle title="Grasa corporal" /><Pill>LOCAL</Pill></View>
           {fatPoints.length ? <TrendChart points={fatPoints} suffix="%" color={colors.green} /> : <Text style={[styles.empty, { color: colors.muted }]}>Todavía no hay registros de grasa corporal.</Text>}
         </Card>
       </View>

@@ -1,50 +1,57 @@
-# Entrena - prototipo
+# Gymcora
 
-Prototipo multiplataforma de registro de entrenamiento, hecho con Expo, React Native, TypeScript y Expo Router.
+Gymcora es una app de prueba interna para registrar rutinas por bloques, entrenamientos, series, medidas corporales e historial. Está hecha con Expo, React Native, TypeScript y Expo Router.
 
-## Requisitos
+## Datos y modo sin conexión
 
-- Node.js LTS y npm.
-- Para teléfono físico: Expo Go en Android o iOS.
-- Para navegador: un navegador moderno.
-- Android Studio es opcional para usar un emulador Android. Xcode y macOS son necesarios para el simulador iOS; no hacen falta para probar en un iPhone físico.
+- Una instalación nueva comienza vacía; creá un bloque y agregá ejercicios para empezar.
+- Los bloques, ejercicios, objetivos, notas, sesiones en curso y finalizadas, series, medidas y preferencias se guardan localmente con AsyncStorage.
+- Android e iOS guardan los datos en el dispositivo. La web conserva sus datos en el almacenamiento local del navegador; no se sincronizan entre dispositivos.
+- La app puede registrar y consultar datos sin conexión. No incluye cuentas, base de datos en la nube ni sincronización.
+- Las actualizaciones conservan los datos de usuario y la sesión en curso; no se reinicia el almacenamiento local.
+- Los pesos se guardan en kg y se convierten solo al mostrarlos en kg o lb.
 
-## Iniciar
+## Abrir durante el desarrollo
 
 Desde PowerShell, en esta carpeta:
 
-  npm install
-  npm run web
+```powershell
+npm install
+npm run web
+```
 
-Para abrir la app en un teléfono:
+Para abrir en Expo Go, ejecutá `npx expo start` y escaneá el QR. Si la red local bloquea la conexión, probá `npx expo start --tunnel`.
 
-  npx expo start
+## APK interna
 
-Escaneá el QR desde Expo Go en Android. En iPhone, escanealo con la cámara y abrilo en Expo Go. El teléfono y la computadora deben estar en la misma red Wi-Fi. Si la red bloquea la conexión local, probá:
+El proyecto ya está vinculado al proyecto EAS existente. Para generar una APK de prueba:
 
-  npx expo start --tunnel
+```powershell
+npx eas-cli@latest login
+npx eas-cli@latest whoami
+npx eas-cli@latest build --platform android --profile preview
+```
 
-La primera conexión con Expo Go en un iPhone físico puede pedir iniciar sesión con una cuenta Expo gratuita tanto en el CLI como en Expo Go. Esa cuenta es para la herramienta de vista previa; el prototipo no incluye cuentas de usuario.
+El perfil `preview` usa distribución interna, genera un APK e incrementa automáticamente el `versionCode`. Conservá las credenciales Android existentes; no generes ni reemplaces la clave. Al terminar, EAS ofrece un enlace de instalación para compartir con los testers.
 
-## Qué incluye
+La primera APK no incluía Expo Updates. Cada tester debe instalar esta segunda APK antes de recibir futuras actualizaciones OTA.
 
-- Inicio con acceso a comenzar una sesión y registrar medidas.
-- Categorías editables y reordenables; biblioteca de ejercicios con búsqueda, creación, edición y baja conservando el historial.
-- Sesiones con fecha elegible, que permanecen activas al cambiar de sección, ejercicios reordenables, series editables, duplicación y eliminación.
-- Historial con edición de sesiones y medidas corporales.
-- Gráficos de peso, grasa corporal y fuerza basados en los registros guardados.
-- Adaptación a tema claro u oscuro según el dispositivo.
-- Datos locales de demostración marcados como DEMO y registros propios marcados como locales.
+## Publicar una actualización futura
 
-Las rutinas, sesiones, series y mediciones se guardan localmente con AsyncStorage: en Android/iOS en el dispositivo, y en web en el almacenamiento local del navegador. Se cargan los ejemplos solo cuando no existe un guardado previo; las siguientes aperturas no reemplazan los datos creados. No hay autenticación, nube ni sincronización entre dispositivos.
+Cuando el APK nuevo ya esté instalado por los testers, publicá cambios compatibles con:
 
-En navegador, ejecutar `npm run web`. En teléfono, ejecutar `npx expo start` y abrir el QR con Expo Go. Los datos web y móviles se guardan por separado en cada dispositivo.
+```powershell
+npx eas-cli@latest update --channel preview --message "Descripción del cambio"
+```
 
-## Carpetas
+Para probarla, abrí la APK `preview` con conexión, forzá el cierre y volvé a abrirla; si hace falta, repetí una vez para que descargue y aplique la actualización. Confirmá en pantalla el cambio incluido en el mensaje.
 
-- src/app/: rutas de Expo Router.
-- src/components/: navegación y piezas de interfaz.
-- src/data/: datos de demostración.
-- src/state/: estado local del prototipo.
-- src/hooks/: tema del dispositivo.
-- src/types.ts: tipos de datos.
+Los cambios de JavaScript, estilos y recursos pueden distribuirse por OTA cuando son compatibles con el runtime. Los cambios de dependencias nativas o de configuración que afecten el binario requieren una nueva APK y una versión nativa/runtime compatible.
+
+## Estructura
+
+- `src/app/`: rutas de Expo Router.
+- `src/components/`: navegación y componentes de interfaz.
+- `src/state/`: preferencias y datos locales persistentes.
+- `src/hooks/`: tema y preferencias.
+- `assets/images/`: icono y recursos visuales de Gymcora.

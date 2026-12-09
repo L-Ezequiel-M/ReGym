@@ -1,4 +1,6 @@
-import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Keyboard, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePalette } from '@/hooks/use-palette';
 
 const items = [
@@ -16,19 +18,33 @@ type TabBarProps = {
 
 export function AppTabBar({ state, navigateToTab }: TabBarProps) {
   const colors = usePalette();
+  const insets = useSafeAreaInsets();
   const web = Platform.OS === 'web';
   const { width } = useWindowDimensions();
   const desktop = web && width >= 760;
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const show = Keyboard.addListener('keyboardDidShow', (event) => setKeyboardHeight(event.endCoordinates.height));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
   return (
     <View
       style={[
         styles.bar,
         desktop
           ? { position: 'absolute', left: 0, top: 0, bottom: 0, width: 232, borderRightWidth: 1, paddingTop: 34, paddingHorizontal: 18, flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start' }
-          : { borderTopWidth: 1, paddingHorizontal: 8, paddingTop: 8, paddingBottom: 10, flexDirection: 'row', justifyContent: 'space-around' },
+          : { borderTopWidth: 1, paddingHorizontal: 8, paddingTop: 8, paddingBottom: 10 + insets.bottom, flexDirection: 'row', justifyContent: 'space-around' },
+        !desktop && Platform.OS === 'android' && { transform: [{ translateY: -keyboardHeight }] },
         { backgroundColor: colors.surface, borderColor: colors.line },
       ]}>
-      {desktop ? <Text style={[styles.brand, { color: colors.text }]}>Entrena</Text> : null}
+      {desktop ? <Text style={[styles.brand, { color: colors.text }]}>Gymcora</Text> : null}
       {items.map((item) => {
         const index = state.routes.findIndex((route) => route.name === item.route);
         const route = state.routes[index];
@@ -57,7 +73,7 @@ export function AppTabBar({ state, navigateToTab }: TabBarProps) {
       {desktop ? (
         <View style={[styles.note, { borderColor: colors.line }]}>
           <Text style={[styles.noteTitle, { color: colors.text }]}>Datos locales</Text>
-          <Text style={[styles.noteText, { color: colors.muted }]}>Esta vista previa usa ejemplos en este dispositivo.</Text>
+          <Text style={[styles.noteText, { color: colors.muted }]}>Tus datos se guardan en este dispositivo.</Text>
         </View>
       ) : null}
     </View>

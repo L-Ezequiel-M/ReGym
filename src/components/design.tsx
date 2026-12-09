@@ -1,5 +1,6 @@
 import { useState, type ReactNode, type RefObject } from 'react';
 import {
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -12,31 +13,35 @@ import {
   type ViewStyle,
   type ScrollViewInstance,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePalette } from '@/hooks/use-palette';
 import { useFitness } from '@/state/fitness-context';
 
 export function Page({ children, insetWebNav = true, scrollRef }: { children: ReactNode; insetWebNav?: boolean; scrollRef?: RefObject<ScrollViewInstance | null> }) {
   const colors = usePalette();
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const desktop = Platform.OS === 'web' && width >= 760;
   return (
-    <ScrollView
-      ref={scrollRef}
-      style={[styles.page, { backgroundColor: colors.background }]}
-      contentContainerStyle={[
-        styles.pageContent,
-        {
-          paddingLeft: desktop && insetWebNav ? 252 : 20,
-          paddingRight: desktop ? 36 : 20,
-          paddingTop: desktop ? 32 : 18,
-          paddingBottom: 112,
-        },
-      ]}
-      automaticallyAdjustKeyboardInsets
-      keyboardDismissMode="on-drag"
-      keyboardShouldPersistTaps="handled">
-      <View style={[styles.content, desktop && { maxWidth: 1180 }]}>{children}</View>
-    </ScrollView>
+    <KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'android' ? 'padding' : undefined}>
+      <ScrollView
+        ref={scrollRef}
+        style={[styles.page, { backgroundColor: colors.background }]}
+        contentContainerStyle={[
+          styles.pageContent,
+          {
+            paddingLeft: desktop && insetWebNav ? 252 : 20,
+            paddingRight: desktop ? 36 : 20,
+            paddingTop: desktop ? 32 : Math.max(18, insets.top + 8),
+            paddingBottom: Math.max(112, insets.bottom + 74),
+          },
+        ]}
+        automaticallyAdjustKeyboardInsets
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled">
+        <View style={[styles.content, desktop && { maxWidth: 1180 }]}>{children}</View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -47,11 +52,8 @@ export function PageTop({ compact }: { compact?: boolean }) {
   const desktop = Platform.OS === 'web' && width >= 760;
   return (
     <View style={[styles.pageTop, compact && { marginBottom: 14 }]}>
-      {desktop ? <View /> : <Text style={[styles.brand, { color: colors.text }]}>Entrena</Text>}
+      {desktop ? <View /> : <Text style={[styles.brand, { color: colors.text }]}>Gymcora</Text>}
       {saveError ? <Text style={[styles.saveError, { color: colors.red }]}>{saveError}</Text> : null}
-      <View style={[styles.demoBadge, { backgroundColor: colors.blueSoft }]}>
-        <Text style={[styles.demoText, { color: colors.blue }]}>DATOS DE EJEMPLO</Text>
-      </View>
     </View>
   );
 }
@@ -268,8 +270,6 @@ const styles = StyleSheet.create({
   content: { width: '100%', gap: 22 },
   pageTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
   brand: { fontSize: 18, fontWeight: '700', letterSpacing: -0.5 },
-  demoBadge: { borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 },
-  demoText: { fontSize: 10, fontWeight: '700', letterSpacing: 0.5 },
   saveError: { flex: 1, textAlign: 'center', fontSize: 11, marginHorizontal: 8 },
   heading: { gap: 6, marginBottom: 2 },
   eyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' },

@@ -105,7 +105,6 @@ export default function MeasurementScreen() {
                 <View style={{ flex: 1, gap: 4 }}>
                   <View style={styles.metricTitleRow}>
                     <Text style={[styles.metricValue, { color: colors.text }]}>{formatWeight(metric.weight, weightUnit)} {weightUnit}</Text>
-                    {metric.source === 'demo' ? <Pill>DEMO</Pill> : null}
                   </View>
                   <Text style={[styles.meta, { color: colors.muted }]}>{formatDate(metric.date)}{metric.bodyFat === null ? '' : ' · ' + metric.bodyFat.toFixed(1) + '% grasa'}</Text>
                   {confirmDeleteId === metric.id ? (

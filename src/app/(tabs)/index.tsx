@@ -24,7 +24,7 @@ export default function HomeScreen() {
             <View style={{ gap: 8 }}>
               <Pill tone="green">{activeWorkout ? 'Sesión en curso' : 'Listo para empezar'}</Pill>
               <Text style={[styles.heroTitle, { color: colors.text }]}>{activeWorkout ? activeWorkout.categoryName : 'Un paso a la vez.'}</Text>
-              <Text style={[styles.body, { color: colors.muted }]}>{activeWorkout ? 'Volvé a tu entrenamiento y continuá donde lo dejaste.' : 'Elegí una categoría y registrá tu primera serie.'}</Text>
+              <Text style={[styles.body, { color: colors.muted }]}>{activeWorkout ? 'Volvé a tu entrenamiento y continuá donde lo dejaste.' : 'Elegí un bloque y registrá tu primera serie.'}</Text>
             </View>
             <AppButton onPress={() => router.push('/entrenamiento' as never)}>
               {activeWorkout ? 'Continuar entrenamiento' : 'Empezar entrenamiento'}
@@ -77,7 +77,7 @@ export default function HomeScreen() {
           <Card style={styles.metricCard}>
             <View style={styles.inlineBetween}>
               <Text style={[styles.cardLabel, { color: colors.muted }]}>Último peso corporal</Text>
-              {latest?.source === 'demo' ? <Pill>DEMO</Pill> : <Pill tone="green">LOCAL</Pill>}
+              <Pill tone="green">LOCAL</Pill>
             </View>
             <View style={styles.inlineEnd}>
               <Text style={[styles.metricValue, { color: colors.text }]}>{latest ? formatWeight(latest.weight, weightUnit) : '—'}</Text>
@@ -95,7 +95,6 @@ export default function HomeScreen() {
                     <Text style={[styles.historyTitle, { color: colors.text }]}>{item.categoryName}</Text>
                     <Text style={[styles.historySubtitle, { color: colors.muted }]}>{formatDate(item.date)} · {item.exercises.length} ejercicios</Text>
                   </View>
-                  {item.source === 'demo' ? <Pill>DEMO</Pill> : null}
                 </View>
               ))}
             </Card>

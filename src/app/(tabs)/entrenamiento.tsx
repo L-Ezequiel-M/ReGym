@@ -103,21 +103,21 @@ export default function WorkoutScreen() {
     return (
       <Page>
         <PageTop />
-        <PageHeading eyebrow="Entrenamiento" title={previousMode ? 'Registrar entrenamiento anterior' : 'Elegí una categoría'} subtitle={previousMode ? 'Primero indicá el día en que entrenaste y después elegí la rutina.' : 'La sesión comienza con los ejercicios guardados y su orden actual.'} />
+        <PageHeading eyebrow="Entrenamiento" title={previousMode ? 'Registrar entrenamiento anterior' : 'Elegí un bloque'} subtitle={previousMode ? 'Primero indicá el día en que entrenaste y después elegí el bloque.' : 'La sesión comienza con los ejercicios guardados y su orden actual.'} />
         {previousMode ? <Card style={{ maxWidth: 680 }}>
           <LabeledInput label="Fecha del entrenamiento (AAAA-MM-DD)" value={dateInput} onChangeText={setDateInput} placeholder="AAAA-MM-DD" />
           {dateInput && !validDate ? <Text style={[styles.dateError, { color: colors.red }]}>Usá una fecha válida de hoy o anterior. No se permiten fechas futuras.</Text> : null}
         </Card> : <Pill>La sesión quedará fechada para hoy · {formatDate(todayISO())}</Pill>}
-        <SectionTitle title="Elegí una categoría" />
+        <SectionTitle title="Elegí un bloque" />
         <View style={styles.categoryGrid}>
           {categories.map((category) => <Pressable key={category.id} accessibilityRole="button" disabled={previousMode && !validDate} onPress={() => start(category.id)} style={({ pressed }) => [styles.categoryChoice, { backgroundColor: colors.surface, borderColor: colors.line, opacity: previousMode && !validDate ? 0.45 : pressed ? 0.78 : 1 }]}>
             <View style={[styles.choiceMark, { backgroundColor: colors.blueSoft }]}><Text style={{ color: colors.blue, fontWeight: '700' }}>↗</Text></View>
             <View style={{ flex: 1, gap: 4 }}><Text style={[styles.categoryName, { color: colors.text }]}>{category.name}</Text><Text style={[styles.helper, { color: colors.muted }]}>{category.exerciseIds.length} ejercicios</Text></View>
             <Text style={{ fontSize: 19, color: colors.muted }}>›</Text>
           </Pressable>)}
-          {!categories.length ? <Card><Text style={[styles.helper, { color: colors.muted }]}>Primero creá una categoría en Rutinas.</Text></Card> : null}
+          {!categories.length ? <Card><Text style={[styles.helper, { color: colors.muted }]}>Primero creá un bloque en Rutinas.</Text></Card> : null}
         </View>
-        <AppButton variant="secondary" onPress={() => router.push('/rutinas' as never)}>Configurar categorías</AppButton>
+        <AppButton variant="secondary" onPress={() => router.push('/rutinas' as never)}>Configurar bloques</AppButton>
         {completionMessage ? <Pill tone="green">{completionMessage}</Pill> : null}
       </Page>
     );
@@ -195,7 +195,7 @@ export default function WorkoutScreen() {
             </View>)}
             <AppButton variant="secondary" onPress={() => setShowLibrary((value) => !value)}>＋ Agregar ejercicio</AppButton>
           </Card>
-          {!editingSessionId ? <Card style={{ backgroundColor: colors.blueSoft, borderColor: colors.blueSoft }}><Text style={[styles.cardTitle, { color: colors.text }]}>Alcance de esta sesión</Text><Text style={[styles.helper, { color: colors.muted }]}>Los ejercicios que reordenes o quites acá no cambian la categoría guardada.</Text></Card> : null}
+          {!editingSessionId ? <Card style={{ backgroundColor: colors.blueSoft, borderColor: colors.blueSoft }}><Text style={[styles.cardTitle, { color: colors.text }]}>Alcance de esta sesión</Text><Text style={[styles.helper, { color: colors.muted }]}>Los ejercicios que reordenes o quites acá no cambian el bloque guardado.</Text></Card> : null}
           <AppButton variant="secondary" disabled={allowDateEdit && !validDate} onPress={endSession}>{editingSessionId ? 'Guardar cambios' : 'Finalizar sesión'}</AppButton>
           <ConfirmDiscardAction onDiscard={discardWorkout} editing={Boolean(editingSessionId)} />
         </View>

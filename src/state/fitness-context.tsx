@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { demoCategories, demoExercises, demoHistory, demoMetrics } from '@/data/demo';
 import type {
   ActiveWorkout,
   BodyMetric,
@@ -88,13 +87,13 @@ const nowIso = () => new Date().toISOString();
 
 function cloneDefaults(): Omit<SavedData, 'version'> {
   return {
-    categories: demoCategories.map((item) => ({ ...item, exerciseIds: [...item.exerciseIds] })),
-    exercises: demoExercises.map((item) => ({ ...item })),
+    categories: [],
+    exercises: [],
     activeWorkout: null,
     selectedExerciseId: null,
     editingSessionId: null,
-    history: demoHistory.map((item) => ({ ...item, exercises: item.exercises.map((exercise) => ({ ...exercise, sets: exercise.sets.map((set) => ({ ...set })) })) })),
-    metrics: demoMetrics.map((item) => ({ ...item })),
+    history: [],
+    metrics: [],
   };
 }
 
@@ -141,13 +140,13 @@ export function FitnessProvider({ children }: { children: ReactNode }) {
         if (saved.version !== STORAGE_VERSION || !Array.isArray(saved.categories) || !Array.isArray(saved.history)) {
           throw new Error('La versión de tus datos no es compatible con esta versión de la app.');
         }
-        setCategories(saved.categories);
-        setExercises(Array.isArray(saved.exercises) ? saved.exercises : []);
-        setActiveWorkout(saved.activeWorkout ?? null);
+        setCategories(saved.categories.filter((item) => item.source !== 'demo'));
+        setExercises(Array.isArray(saved.exercises) ? saved.exercises.filter((item) => item.source !== 'demo') : []);
+        setActiveWorkout(saved.activeWorkout?.source === 'demo' ? null : saved.activeWorkout ?? null);
         setSelectedExerciseId(saved.selectedExerciseId ?? null);
         setEditingSessionId(saved.editingSessionId ?? null);
-        setHistory(saved.history);
-        setMetrics(Array.isArray(saved.metrics) ? saved.metrics : []);
+        setHistory(saved.history.filter((item) => item.source !== 'demo'));
+        setMetrics(Array.isArray(saved.metrics) ? saved.metrics.filter((item) => item.source !== 'demo') : []);
       } else {
         const defaults = cloneDefaults();
         setCategories(defaults.categories);

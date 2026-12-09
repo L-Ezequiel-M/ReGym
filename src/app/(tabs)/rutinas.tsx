@@ -62,35 +62,35 @@ export default function RoutinesScreen() {
   return (
     <Page>
       <PageTop />
-      <PageHeading eyebrow="Tus rutinas" title="Categorías de entrenamiento" subtitle="Configurá tus rutinas y objetivos por categoría. Los objetivos son una referencia para la sesión; no cargan series por vos." />
+      <PageHeading eyebrow="Tus rutinas" title="Bloques de entrenamiento" subtitle="Configurá tus bloques y objetivos. Los objetivos son una referencia para la sesión; no cargan series por vos." />
       <View style={[styles.columns, wide && styles.wideColumns]}>
         <View style={[styles.leftColumn, wide && { maxWidth: 390 }]}>
-          <SectionTitle title="Mis categorías" />
+          <SectionTitle title="Mis bloques" />
           <View style={styles.categoryList}>
             {categories.map((category) => {
               const active = selected?.id === category.id;
               return <View key={category.id} style={[styles.categoryChip, { borderColor: active ? colors.blue : colors.line, backgroundColor: active ? colors.blueSoft : colors.surface }]}>
                 <Pressable onPress={() => chooseCategory(category.id)} style={{ flex: 1, justifyContent: 'center', minHeight: 42 }}><Text style={{ color: active ? colors.blue : colors.text, fontWeight: active ? '700' : '600' }}>{category.name}</Text></Pressable>
-                <IconButton label="Mover categoría arriba" symbol="↑" onPress={() => moveCategory(category.id, -1)} />
-                <IconButton label="Mover categoría abajo" symbol="↓" onPress={() => moveCategory(category.id, 1)} />
+                <IconButton label="Mover bloque arriba" symbol="↑" onPress={() => moveCategory(category.id, -1)} />
+                <IconButton label="Mover bloque abajo" symbol="↓" onPress={() => moveCategory(category.id, 1)} />
               </View>;
             })}
-            {!categories.length ? <Text style={[styles.helper, { color: colors.muted }]}>Todavía no hay categorías.</Text> : null}
+            {!categories.length ? <Text style={[styles.helper, { color: colors.muted }]}>Todavía no hay bloques.</Text> : null}
           </View>
           <Card style={{ gap: 10 }}>
-            <Text style={[styles.cardTitle, { color: colors.text }]}>Crear categoría</Text>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>Crear bloque</Text>
             <LabeledInput label="Nombre libre" value={newCategory} onChangeText={setNewCategory} placeholder="Ej. Pecho" />
-            <AppButton variant="secondary" disabled={!newCategory.trim()} onPress={addCategory}>＋ Crear categoría</AppButton>
+            <AppButton variant="secondary" disabled={!newCategory.trim()} onPress={addCategory}>＋ Crear bloque</AppButton>
           </Card>
           {selected ? <Card style={{ gap: 10 }}>
             <Text style={[styles.cardTitle, { color: colors.text }]}>Editar {selected.name}</Text>
-            <LabeledInput label="Nombre de la categoría" value={categoryName || selected.name} onChangeText={setCategoryName} />
+            <LabeledInput label="Nombre del bloque" value={categoryName || selected.name} onChangeText={setCategoryName} />
             <AppButton variant="secondary" disabled={!categoryName.trim()} onPress={() => { renameCategory(selected.id, categoryName); setCategoryName(categoryName.trim()); }}>Guardar nombre</AppButton>
             <LabeledInput label="Nota general de la rutina" value={selected.notes ?? ''} onChangeText={(value) => updateCategoryNotes(selected.id, value)} placeholder="Ej. Priorizar técnica" multiline />
             {confirmDeleteCategory ? <View style={[styles.confirm, { backgroundColor: colors.surfaceSoft }]}>
-              <Text style={[styles.helper, { color: colors.text }]}>La categoría dejará de aparecer en rutinas nuevas. El historial previo se mantiene.</Text>
+              <Text style={[styles.helper, { color: colors.text }]}>El bloque dejará de aparecer en rutinas nuevas. El historial previo se mantiene.</Text>
               <View style={styles.row}><AppButton variant="danger" onPress={() => { deleteCategory(selected.id); setSelectedId(''); setCategoryName(''); setConfirmDeleteCategory(false); }}>Eliminar</AppButton><AppButton variant="quiet" onPress={() => setConfirmDeleteCategory(false)}>Cancelar</AppButton></View>
-            </View> : <AppButton variant="quiet" onPress={() => setConfirmDeleteCategory(true)}>Eliminar categoría</AppButton>}
+            </View> : <AppButton variant="quiet" onPress={() => setConfirmDeleteCategory(true)}>Eliminar bloque</AppButton>}
           </Card> : null}
 
           <Card style={{ gap: 9 }}>
@@ -103,7 +103,7 @@ export default function RoutinesScreen() {
                 {editingExerciseId === exercise.id ? <View style={{ flex: 1, gap: 7 }}>
                   <LabeledInput label="Nombre del ejercicio" value={exerciseDraft} onChangeText={setExerciseDraft} />
                   <View style={styles.row}><AppButton variant="quiet" disabled={!exerciseDraft.trim()} onPress={() => { renameExercise(exercise.id, exerciseDraft); setEditingExerciseId(null); }}>Guardar</AppButton><AppButton variant="quiet" onPress={() => setEditingExerciseId(null)}>Cancelar</AppButton></View>
-                </View> : <View style={{ flex: 1, justifyContent: 'center', minHeight: 48 }}><Text style={[styles.exerciseName, { color: colors.text }]}>{exercise.name}</Text><Text style={[styles.helper, { color: inCategory ? colors.muted : colors.blue }]}>{inCategory ? 'Ya está en esta categoría' : selected ? `Agregar a ${selected.name}` : 'Creá una categoría para agregarlo a una rutina'}</Text></View>}
+                </View> : <View style={{ flex: 1, justifyContent: 'center', minHeight: 48 }}><Text style={[styles.exerciseName, { color: colors.text }]}>{exercise.name}</Text><Text style={[styles.helper, { color: inCategory ? colors.muted : colors.blue }]}>{inCategory ? 'Ya está en este bloque' : selected ? `Agregar a ${selected.name}` : 'Creá un bloque para agregarlo a una rutina'}</Text></View>}
                 <IconButton label={`Editar ${exercise.name}`} symbol="✎" onPress={() => { setEditingExerciseId(exercise.id); setExerciseDraft(exercise.name); }} />
                 <IconButton label={`Eliminar ${exercise.name}`} symbol="×" tone="danger" onPress={() => confirmDeleteExercise(exercise)} />
                 {selected && !inCategory && editingExerciseId !== exercise.id ? <AppButton variant="secondary" onPress={() => addToCategory(exercise.id)}>Agregar</AppButton> : null}
@@ -120,7 +120,7 @@ export default function RoutinesScreen() {
 
         <View style={styles.rightColumn}>
           <View style={styles.between}><SectionTitle title={selected ? `Ejercicios de ${selected.name}` : 'Ejercicios de la rutina'} />{selected ? <Pill>{selectedExercises.length}</Pill> : null}</View>
-          {!selected ? <Card><Text style={[styles.empty, { color: colors.muted }]}>Creá una categoría para configurar sus ejercicios y objetivos.</Text></Card> : !selectedExercises.length ? <Card><Text style={[styles.empty, { color: colors.muted }]}>Agregá ejercicios desde la biblioteca de la izquierda.</Text></Card> : <Card style={{ gap: 0 }}>
+          {!selected ? <Card><Text style={[styles.empty, { color: colors.muted }]}>Creá un bloque para configurar sus ejercicios y objetivos.</Text></Card> : !selectedExercises.length ? <Card><Text style={[styles.empty, { color: colors.muted }]}>Agregá ejercicios desde la biblioteca de la izquierda.</Text></Card> : <Card style={{ gap: 0 }}>
             {selectedExercises.map((exercise, index) => {
               const goal = selected.exerciseGoals?.[exercise.id] ?? { sets: '', reps: '', notes: '' };
               const goalLabel = goal.sets && goal.reps ? `${goal.sets}x${goal.reps}`.toLowerCase() : goal.sets || goal.reps ? `${goal.sets}${goal.sets && goal.reps ? 'x' : ''}${goal.reps}`.toLowerCase() : 'Sin objetivo';
@@ -130,7 +130,7 @@ export default function RoutinesScreen() {
                   <View style={{ flex: 1 }}><Text style={[styles.exerciseName, { color: colors.text }]}>{exercise.name}</Text><Text style={[styles.goalPreview, { color: colors.blue }]}>{goalLabel}</Text></View>
                   <IconButton label="Mover arriba" symbol="↑" onPress={() => moveCategoryExercise(selected.id, exercise.id, -1)} />
                   <IconButton label="Mover abajo" symbol="↓" onPress={() => moveCategoryExercise(selected.id, exercise.id, 1)} />
-                  <IconButton label="Quitar de esta categoría" symbol="×" tone="danger" onPress={() => removeExerciseFromCategory(selected.id, exercise.id)} />
+                  <IconButton label="Quitar de este bloque" symbol="×" tone="danger" onPress={() => removeExerciseFromCategory(selected.id, exercise.id)} />
                 </View>
                 <View style={styles.goalInputs}>
                   <LabeledInput label="Series objetivo" value={goal.sets} onChangeText={(value) => updateExerciseGoal(selected.id, exercise.id, { sets: value })} placeholder="Ej. 3 o 2-3" keyboardType="numbers-and-punctuation" />
@@ -140,7 +140,7 @@ export default function RoutinesScreen() {
               </View>;
             })}
           </Card>}
-          <Text style={[styles.footerNote, { color: colors.muted }]}>Los objetivos y notas pertenecen a esta categoría; la misma biblioteca de ejercicios puede tener otros objetivos en otra rutina.</Text>
+          <Text style={[styles.footerNote, { color: colors.muted }]}>Los objetivos y notas pertenecen a este bloque; la misma biblioteca de ejercicios puede tener otros objetivos en otra rutina.</Text>
         </View>
       </View>
     </Page>

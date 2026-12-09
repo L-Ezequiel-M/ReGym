@@ -5,19 +5,20 @@ import { AppButton, Card, Page, PageHeading, PageTop, Pill, SectionTitle } from 
 import { useFitness } from '@/state/fitness-context';
 import { usePalette } from '@/hooks/use-palette';
 import { formatDate } from '@/utils/dates';
+import { formatWeight } from '@/utils/units';
 
 export default function HistoryScreen() {
   const router = useRouter();
   const colors = usePalette();
   const { width } = useWindowDimensions();
   const wide = Platform.OS === 'web' && width >= 760;
-  const { history, activeWorkout, beginEditSession } = useFitness();
+  const { history, activeWorkout, beginEditSession, weightUnit } = useFitness();
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   return (
     <Page>
       <PageTop />
-      <PageHeading eyebrow="Tu actividad" title="Historial" subtitle="Volvé a consultar tus entrenamientos anteriores. Los registros guardados conservan su categoría y ejercicios." />
+      <PageHeading eyebrow="Tu actividad" title="Historial" subtitle="Volvé a consultar tus entrenamientos anteriores. Los registros guardados conservan su bloque y ejercicios." />
       <Card style={styles.tableCard}>
         <View style={styles.tableHeading}>
           <SectionTitle title="Sesiones anteriores" />
@@ -54,7 +55,6 @@ export default function HistoryScreen() {
                   </>
                 ) : null}
                 <View style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  {item.source === 'demo' ? <Pill>DEMO</Pill> : null}
                   <Text style={{ color: colors.muted }}>{expanded ? '⌃' : '⌄'}</Text>
                 </View>
               </Pressable>
@@ -64,7 +64,7 @@ export default function HistoryScreen() {
                     <View key={exercise.id || exercise.name + index} style={styles.detailRow}>
                       <Text style={[styles.detailName, { color: colors.text }]}>{exercise.name}</Text>
                       <Text style={[styles.detailSets, { color: colors.muted }]}>
-                        {exercise.sets.map((set) => (set.reps ?? '—') + ' reps · ' + (set.weight ?? '—') + ' kg').join('  /  ')}
+                        {exercise.sets.map((set) => (set.reps ?? '—') + ' reps · ' + (set.weight === null ? '—' : formatWeight(set.weight, weightUnit)) + ' ' + weightUnit).join('  /  ')}
                       </Text>
                     </View>
                   ))}
@@ -82,7 +82,6 @@ export default function HistoryScreen() {
             </View>
           );
         })}
-        <Text style={[styles.footnote, { color: colors.muted }]}>Los entrenamientos de ejemplo son locales; no representan datos personales.</Text>
       </Card>
     </Page>
   );
